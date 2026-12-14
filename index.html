@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ইকামা ফাইল জমা · ইত্তিহাদ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one centered column; a green masthead carries the logo and title, the form sits on a paper-white sheet beneath it. */
+  :root {
+    --bg: #eef3ef;
+    --sheet: #ffffff;
+    --ink: #14231b;
+    --muted: #5b6b62;
+    --line: #d5e0d8;
+    --green: #0b6b4a;
+    --green-deep: #08503a;
+    --red: #d9344a;
+    --tint: #e6f2ec;
+    --warn-bg: #fff4e5;
+    --warn-ink: #7a4a00;
+    --err: #b3261e;
+    --font: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1713; --sheet: #16241d; --ink: #e8f1ec; --muted: #9db3a7; --line: #2a3d33;
+      --green: #3fbf8f; --green-deep: #0b3d2c; --red: #ff6b7d; --tint: #1c3328;
+      --warn-bg: #3a2a10; --warn-ink: #ffd699; --err: #ff8a80; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1713; --sheet: #16241d; --ink: #e8f1ec; --muted: #9db3a7; --line: #2a3d33;
+    --green: #3fbf8f; --green-deep: #0b3d2c; --red: #ff6b7d; --tint: #1c3328;
+    --warn-bg: #3a2a10; --warn-ink: #ffd699; --err: #ff8a80; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font);
+    font-size: 17px; line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+
+  .mast {
+    background: var(--green-deep); color: #fff; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 28px max(16px, env(safe-area-inset-left, 0px)) 64px;
+    background-image: radial-gradient(circle at 85% 0%, rgba(255,255,255,.10), transparent 55%);
+  }
+  .mast-in { max-width: 560px; margin: 0 auto; display: flex; gap: 14px; align-items: center; }
+  [hidden] { display: none !important; }
+  .logo { width: 64px; height: 64px; border-radius: 50%; background: #fff; flex: none; display: grid; place-items: center; overflow: hidden; }
+  .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .logo span { color: var(--green-deep); font-weight: 700; font-size: 26px; }
+  .org { font-size: 14px; opacity: .85; margin: 0; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 2px 0 0; font-weight: 700; text-wrap: balance; }
+
+  .sheet {
+    background: var(--sheet); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 20px 24px; margin-top: -40px; position: relative;
+    box-shadow: 0 10px 30px rgba(8, 40, 28, .10);
+  }
+  .lead { margin: 0 0 18px; color: var(--muted); font-size: 16px; }
+
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { margin: 0; position: relative; font-weight: 600; }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opt span {
+    display: block; text-align: center; padding: 12px 8px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: var(--sheet); cursor: pointer; min-height: 48px;
+  }
+  .opt input:checked + span { border-color: var(--green); background: var(--tint); color: var(--green); }
+  .opt input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--green) 45%, transparent); outline-offset: 2px; }
+  .field.bad .opt span { border-color: var(--err); }
+  .gate { border: 1.5px solid var(--red); border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; background: var(--warn-bg); color: var(--warn-ink); }
+  .gate p { margin: 0 0 10px; }
+  .gate .sum { font-weight: 700; }
+  .gate a {
+    display: inline-block; font-weight: 700; text-decoration: none; color: #fff; background: var(--red);
+    border-radius: 999px; padding: 8px 18px;
+  }
+  :root[data-theme="dark"] .gate a { color: #2a0a10; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gate a { color: #2a0a10; } }
+  .fee {
+    border: 1.5px solid var(--green); background: var(--tint); border-radius: 14px; padding: 14px 16px; margin-bottom: 20px;
+  }
+  .fee-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .fee-label { font-weight: 600; }
+  .fee-amt { font-size: 28px; font-weight: 700; color: var(--green); }
+  .fee-amt small { font-size: 15px; font-weight: 600; }
+  .pay { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pay-lbl { font-size: 15px; color: var(--muted); }
+  .num { font-size: 22px; font-weight: 700; letter-spacing: .04em; direction: ltr; font-variant-numeric: tabular-nums; }
+  .copy {
+    font: inherit; font-size: 15px; font-weight: 600; border: 1.5px solid var(--green); color: var(--green);
+    background: transparent; border-radius: 999px; padding: 4px 14px; cursor: pointer;
+  }
+  .copy:hover { background: var(--green); color: var(--sheet); }
+  .fee-note { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+
+  .field { margin-bottom: 18px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+  input[type=text] {
+    width: 100%; font: inherit; color: var(--ink); background: var(--sheet);
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; min-height: 48px;
+  }
+  input[type=text]:focus-visible, .drop:focus-visible, .check input:focus-visible + .box, button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--green) 45%, transparent); outline-offset: 2px; border-color: var(--green);
+  }
+  #passport { text-transform: uppercase; direction: ltr; text-align: left; letter-spacing: .06em; }
+  .field.bad input[type=text], .field.bad .drop { border-color: var(--err); }
+  .msg { color: var(--err); font-size: 14px; margin: 5px 0 0; min-height: 0; }
+  .msg:empty { display: none; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-weight: 600; margin: 0; }
+  .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .box {
+    flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--green); background: var(--sheet);
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  .box svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; }
+  .check input:checked + .box { background: var(--green); }
+  .check input:checked + .box svg { opacity: 1; }
+  .field.bad .box { border-color: var(--err); }
+
+  .drop {
+    display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center;
+    cursor: pointer; background: var(--sheet); color: var(--muted); font-weight: 500; margin: 0;
+  }
+  .drop:hover { border-color: var(--green); color: var(--ink); }
+  .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .drop strong { color: var(--green); }
+  .preview { display: none; margin-top: 10px; gap: 12px; align-items: center; }
+  .preview.on { display: flex; }
+  .preview img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); flex: none; }
+  .preview .fn { min-width: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .preview button { font: inherit; font-size: 14px; background: none; border: 0; color: var(--red); cursor: pointer; padding: 0; text-decoration: underline; }
+
+  .go {
+    width: 100%; font: inherit; font-size: 19px; font-weight: 700; color: #fff; background: var(--green);
+    border: 0; border-radius: 14px; padding: 14px; min-height: 54px; cursor: pointer; margin-top: 6px;
+  }
+  :root[data-theme="dark"] .go { color: #06251a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .go { color: #06251a; } }
+  .go:hover { filter: brightness(1.08); }
+  .go[disabled] { opacity: .6; cursor: progress; }
+  .err-top { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 10px 14px; margin-top: 14px; font-size: 15px; }
+  .err-top:empty { display: none; }
+
+  .done { display: none; text-align: center; padding: 10px 0 4px; }
+  .done.on { display: block; }
+  .tick { width: 72px; height: 72px; border-radius: 50%; background: var(--green); display: grid; place-items: center; margin: 0 auto 12px; }
+  .tick svg { width: 38px; height: 38px; stroke: #fff; stroke-width: 3.5; fill: none; }
+  .done h2 { margin: 0 0 6px; font-size: 24px; }
+  .done p { margin: 6px 0; color: var(--muted); }
+  .recap { text-align: left; background: var(--tint); border-radius: 12px; padding: 12px 16px; margin: 16px 0 0; font-size: 16px; }
+  .recap div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .recap b { text-align: right; overflow-wrap: anywhere; }
+
+  .foot { text-align: center; color: var(--muted); font-size: 14px; margin-top: 18px; }
+  @media (prefers-reduced-motion: no-preference) { .go, .copy, .drop { transition: filter .15s, background .15s, border-color .15s; } }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div class="logo" id="logoBox"><img src="logo.png" alt="ইত্তিহাদের লোগো" id="logoImg"></div>
+    <div>
+      <p class="org">ইত্তিহাদ · বাংলাদেশ স্টুডেন্টস অর্গানাইজেশন, মিশর</p>
+      <h1>ইকামার ফাইল জমা</h1>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="sheet">
+    <form id="form" novalidate>
+      <p class="lead">জামিআর যেসব শিক্ষার্থী ইকামার জন্য ইত্তিহাদের প্রতিনিধির কাছে ফাইল জমা দিতে চান, তাঁরা নিচের ফর্মটি পূরণ করুন।</p>
+
+      <div class="field" id="f-member">
+        <span class="lab">আপনি কি এ বছরের ইত্তিহাদের সদস্য ফি ও কার্ড ফি দিয়েছেন?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="member" value="yes"><span>হ্যাঁ, দিয়েছি</span></label>
+          <label class="opt"><input type="radio" name="member" value="no"><span>না, দিইনি</span></label>
+        </div>
+        <p class="msg" id="m-member"></p>
+      </div>
+
+      <div class="gate" id="gate" hidden>
+        <p><span class="sum">আগে সদস্য ও কার্ড ফি দিন।</span> সদস্য ফি ১৫০ + কার্ড ফি ১০০ = মোট ২৫০ পাউন্ড দিয়ে কার্ডের ফর্মে সব তথ্য জমা দিন। তারপর এখানে ফিরে এসে ইকামার আবেদন করুন।</p>
+        <a href="https://bsoe-egypt.github.io/id-card/" target="_blank" rel="noopener">কার্ডের ফর্ম খুলুন</a>
+      </div>
+
+      <div id="rest" hidden>
+      <div class="fee">
+        <div class="fee-top">
+          <span class="fee-label">ইকামা ফি</span>
+          <span class="fee-amt">৩৫০ <small>পাউন্ড</small></span>
+        </div>
+        <div class="pay">
+          <span class="pay-lbl">ইন্সটা পে নাম্বার</span>
+          <span class="num" id="payNum">01214501555</span>
+          <button type="button" class="copy" id="copyBtn">কপি</button>
+        </div>
+        <p class="fee-note">এই নাম্বারেই ফি পাঠান। পাঠানোর পর পেমেন্টের স্ক্রিনশট নিচে দিন।</p>
+      </div>
+
+      <div class="field" id="f-name">
+        <label for="name">নাম <span class="hint">(পাসপোর্টের মতো)</span></label>
+        <input type="text" id="name" autocomplete="name" placeholder="যেমন: Mahbub Alam">
+        <p class="msg" id="m-name"></p>
+      </div>
+
+      <div class="field" id="f-passport">
+        <label for="passport">পাসপোর্ট নাম্বার</label>
+        <input type="text" id="passport" autocomplete="off" autocapitalize="characters" placeholder="যেমন: A01234567" maxlength="12">
+        <p class="msg" id="m-passport"></p>
+      </div>
+
+      <div class="field" id="f-year">
+        <label for="year">শিক্ষা বর্ষ</label>
+        <input type="text" id="year" autocomplete="off" placeholder="যেমন: ২য় বর্ষ">
+        <p class="msg" id="m-year"></p>
+      </div>
+
+      <div class="field" id="f-paid">
+        <label class="check" for="paid">
+          <input type="checkbox" id="paid">
+          <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span>আমি ইন্সটা পে'তে ৩৫০ পাউন্ড পে করেছি</span>
+        </label>
+        <p class="msg" id="m-paid"></p>
+      </div>
+
+      <div class="field" id="f-shot">
+        <span class="lab">পে করার স্ক্রিনশট</span>
+        <label class="drop" for="shot" id="drop" tabindex="0">
+          <input type="file" id="shot" accept="image/*">
+          <span><strong>ছবি বেছে নিন</strong> বা এখানে ছেড়ে দিন<br><span class="hint">লেনদেন আইডি ও পরিমাণ যেন স্পষ্ট দেখা যায়</span></span>
+        </label>
+        <div class="preview" id="preview">
+          <img alt="স্ক্রিনশটের প্রিভিউ" id="pimg">
+          <div class="fn"><span id="pname"></span><br><button type="button" id="premove">সরিয়ে দিন</button></div>
+        </div>
+        <p class="msg" id="m-shot"></p>
+      </div>
+
+      <button class="go" id="go" type="submit">জমা দিন</button>
+      </div>
+      <div class="err-top" id="errTop" role="alert"></div>
+    </form>
+
+    <div class="done" id="done" aria-live="polite">
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>জমা হয়েছে</h2>
+      <p>আপনার তথ্য ও স্ক্রিনশট পেয়েছি। যাচাই ও অনুমোদনের পর প্রতিনিধি আপনার ফাইল নেবেন।</p>
+      <div class="recap">
+        <div><span>নাম</span><b id="r-name"></b></div>
+        <div><span>পাসপোর্ট</span><b id="r-passport"></b></div>
+        <div><span>শিক্ষা বর্ষ</span><b id="r-year"></b></div>
+      </div>
+      <p style="margin-top:14px">কিছু ভুল হলে ইত্তিহাদের দায়িত্বশীলকে জানান।</p>
+      <button class="copy" type="button" id="again" style="margin-top:6px">আবার ফর্ম খুলুন</button>
+    </div>
+  </section>
+  <p class="foot">ইত্তিহাদ · ইকামা সেবা</p>
+</main>
+
+<script>
+(function () {
+  // Paste the Google Apps Script web app URL here (ends with /exec). See SETUP.txt.
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbwWWnvsMngHIC22KXk5Noj_UqLWw_mVeHwg7KT62aQGdOBhWQ5C4EKolpy5uRGjfGUQ_g/exec";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), shotInput = $("shot"), blob = null, blobName = "";
+
+  // Logo: if logo.png is missing, show a plain letter mark instead.
+  function noLogo() { $("logoBox").innerHTML = "<span>ই</span>"; }
+  $("logoImg").addEventListener("error", noLogo);
+  if ($("logoImg").complete && $("logoImg").naturalWidth === 0) noLogo();
+
+  // Copy the InstaPay number.
+  $("copyBtn").addEventListener("click", function () {
+    var t = $("payNum").textContent, b = this;
+    function ok() { b.textContent = "কপি হয়েছে"; setTimeout(function () { b.textContent = "কপি"; }, 1800); }
+    function pick() {
+      var r = document.createRange(); r.selectNodeContents($("payNum"));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ok, pick);
+    } else { pick(); }
+  });
+
+  // Members who have not paid yet are sent to the card form first; the rest of this form stays hidden.
+  function member() { var r = document.querySelector('input[name="member"]:checked'); return r ? r.value : ""; }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="member"]'), function (r) {
+    r.addEventListener("change", function () {
+      setErr("member", "");
+      $("rest").hidden = member() !== "yes";
+      $("gate").hidden = member() !== "no";
+    });
+  });
+
+  $("passport").addEventListener("input", function () {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  });
+
+  // Shrink the screenshot in the browser so uploads stay small on weak connections.
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas");
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error("x")); }, "image/jpeg", 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("x")); };
+      img.src = url;
+    });
+  }
+
+  function setShot(file) {
+    setErr("shot", "");
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { setErr("shot", "শুধু ছবি (স্ক্রিনশট) দিন।"); return; }
+    shrink(file).then(function (b) {
+      blob = b; blobName = file.name;
+      $("pimg").src = URL.createObjectURL(b);
+      $("pname").textContent = file.name + " · " + Math.round(b.size / 1024) + " KB";
+      $("preview").classList.add("on");
+    }, function () { setErr("shot", "ছবিটি পড়া যায়নি। অন্য একটি ছবি দিন।"); });
+  }
+  shotInput.addEventListener("change", function () { setShot(shotInput.files[0]); });
+  $("premove").addEventListener("click", function () {
+    blob = null; shotInput.value = ""; $("preview").classList.remove("on");
+  });
+  var drop = $("drop");
+  ["dragover", "dragenter"].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); }); });
+  drop.addEventListener("drop", function (ev) {
+    ev.preventDefault();
+    if (ev.dataTransfer.files[0]) setShot(ev.dataTransfer.files[0]);
+  });
+  drop.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); shotInput.click(); } });
+
+  function setErr(key, text) {
+    $("m-" + key).textContent = text;
+    $("f-" + key).classList.toggle("bad", !!text);
+  }
+
+  function validate() {
+    if (member() !== "yes") { setErr("member", member() ? "আগে সদস্য ও কার্ড ফি দিয়ে কার্ডের ফর্ম পূরণ করুন।" : "একটি অপশন বেছে নিন।"); return null; }
+    var bad = 0, name = $("name").value.trim().replace(/\s+/g, " "), pp = $("passport").value.trim(), yr = $("year").value.trim();
+    if (name.length < 3) { setErr("name", "পাসপোর্টের মতো পুরো নাম লিখুন।"); bad++; } else setErr("name", "");
+    if (!/^[A-Z0-9]{6,12}$/.test(pp)) { setErr("passport", "পাসপোর্ট নাম্বার সঠিক নয়। ইংরেজি অক্ষর ও সংখ্যা দিন।"); bad++; } else setErr("passport", "");
+    if (yr.length < 1) { setErr("year", "শিক্ষা বর্ষ লিখুন।"); bad++; } else setErr("year", "");
+    if (!$("paid").checked) { setErr("paid", "ফি পাঠিয়ে থাকলে এখানে টিক দিন।"); bad++; } else setErr("paid", "");
+    if (!blob) { setErr("shot", "পেমেন্টের স্ক্রিনশট দিন।"); bad++; } else setErr("shot", "");
+    return bad ? null : { name: name, passport: pp, year: yr };
+  }
+
+  function toBase64(b) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result).split(",")[1]); };
+      r.onerror = rej; r.readAsDataURL(b);
+    });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("errTop").textContent = "";
+    var v = validate();
+    if (!v) { var f = document.querySelector(".field.bad"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (/PASTE_APPS_SCRIPT/.test(ENDPOINT)) { $("errTop").textContent = "ফর্মটি এখনো গুগল শিটের সাথে যুক্ত করা হয়নি।"; return; }
+    var btn = $("go"); btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+    toBase64(blob).then(function (b64) {
+      var body = JSON.stringify({ name: v.name, passport: v.passport, year: v.year, member: true, paid: true, fee: 350, shot: b64, shotName: blobName });
+      // No Content-Type header on purpose: a plain text POST avoids a CORS preflight that Apps Script cannot answer.
+      return fetch(ENDPOINT, { method: "POST", body: body });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || "x");
+      $("r-name").textContent = v.name; $("r-passport").textContent = v.passport; $("r-year").textContent = v.year;
+      form.style.display = "none"; $("done").classList.add("on");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }).catch(function () {
+      $("errTop").textContent = "জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন। সমস্যা থাকলে প্রতিনিধিকে জানান।";
+    }).then(function () { btn.disabled = false; btn.textContent = "জমা দিন"; });
+  });
+
+  $("again").addEventListener("click", function () {
+    form.reset(); blob = null; $("preview").classList.remove("on"); $("rest").hidden = true; $("gate").hidden = true;
+    $("done").classList.remove("on"); form.style.display = "";
+  });
+})();
+</script>
+</body>
+</html>
