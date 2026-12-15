@@ -203,7 +203,7 @@
       <div class="fee">
         <div class="fee-top">
           <span class="fee-label">ইকামা ফি</span>
-          <span class="fee-amt">৩৫০ <small>পাউন্ড</small></span>
+          <span class="fee-amt">২৫০ <small>পাউন্ড</small></span>
         </div>
         <div class="pay">
           <span class="pay-lbl">ইন্সটা পে নাম্বার</span>
@@ -235,7 +235,7 @@
         <label class="check" for="paid">
           <input type="checkbox" id="paid">
           <span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <span>আমি ইন্সটা পে'তে ৩৫০ পাউন্ড পে করেছি</span>
+          <span>আমি ইন্সটা পে'তে ২৫০ পাউন্ড পে করেছি</span>
         </label>
         <p class="msg" id="m-paid"></p>
       </div>
@@ -389,7 +389,7 @@
     if (/PASTE_APPS_SCRIPT/.test(ENDPOINT)) { $("errTop").textContent = "ফর্মটি এখনো গুগল শিটের সাথে যুক্ত করা হয়নি।"; return; }
     var btn = $("go"); btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
     toBase64(blob).then(function (b64) {
-      var body = JSON.stringify({ name: v.name, passport: v.passport, year: v.year, member: true, paid: true, fee: 350, shot: b64, shotName: blobName });
+      var body = JSON.stringify({ name: v.name, passport: v.passport, year: v.year, member: true, paid: true, fee: 250, shot: b64, shotName: blobName });
       // No Content-Type header on purpose: a plain text POST avoids a CORS preflight that Apps Script cannot answer.
       return fetch(ENDPOINT, { method: "POST", body: body });
     }).then(function (r) { return r.json(); }).then(function (j) {
