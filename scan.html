@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ফাইল গ্রহণ · স্ক্যান</title>
+<style>
+  :root{--bg:#eef3ef;--card:#fff;--ink:#112a24;--muted:#58706a;--green:#0b6b4a;--deep:#08392c;--line:#d5e0da;--ok:#0b6b4a;--okbg:#d9f2e4;--warn:#8a5a00;--warnbg:#fff0cc;--bad:#a4262c;--badbg:#fadadd}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d1a16;--card:#14251f;--ink:#e6f1ec;--muted:#93aaa2;--green:#3fb989;--deep:#0b1f19;--line:#26413a;--ok:#7fe0b0;--okbg:#12382a;--warn:#ffd27a;--warnbg:#3a2d0c;--bad:#ff9aa0;--badbg:#3d1519}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;padding:0 16px 40px}
+  header{background:var(--deep);color:#fff;margin:0 -16px 20px;padding:18px 16px}
+  header div{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:22px}
+  main{max-width:760px;margin:0 auto}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{font-weight:700;display:block}
+  input{width:100%;font:inherit;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+  #scan{font-size:26px;text-align:center;letter-spacing:1px;text-transform:uppercase}
+  button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--green);color:#fff;cursor:pointer}
+  button.ghost{background:transparent;color:var(--green);border:1px solid var(--green)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{color:var(--muted);font-size:14px}
+  .banner{border-radius:14px;padding:16px;font-size:22px;font-weight:700;text-align:center;margin-bottom:14px}
+  .banner small{display:block;font-size:15px;font-weight:600;margin-top:2px}
+  .ok{background:var(--okbg);color:var(--ok)} .warn{background:var(--warnbg);color:var(--warn)} .bad{background:var(--badbg);color:var(--bad)}
+  .who{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .who img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#ccc}
+  .who b{font-size:22px;display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .sec h2{margin:0 0 6px;font-size:18px}
+  .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0} .row span{color:var(--muted)} .row b{text-align:right;overflow-wrap:anywhere}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .shotimg{max-width:100%;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+  #log div{padding:4px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  #err{color:var(--bad);margin-top:8px;min-height:1.2em}
+</style>
+</head>
+<body>
+<header><div><h1>ইত্তিহাদ · ফাইল গ্রহণ</h1><button class="ghost" id="lock" type="button" style="color:#fff;border-color:#fff" hidden>চাবি বদলান</button></div></header>
+<main>
+
+<div class="box" id="keyBox">
+  <label for="key">গোপন চাবি (শুধু দায়িত্বশীলদের)</label>
+  <input id="key" type="password" autocomplete="off">
+  <p class="hint">এই চাবি ছাড়া কোনো তথ্য দেখা যায় না। ব্রাউজার বন্ধ করলে চাবি মুছে যায়।</p>
+  <button id="keyGo" type="button">ঢুকুন</button>
+</div>
+
+<div id="app" hidden>
+  <div class="box">
+    <label for="scan">কোড স্ক্যান করুন (বা পাসপোর্ট নম্বর লিখে Enter চাপুন)</label>
+    <input id="scan" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="▮ স্ক্যানার প্রস্তুত">
+    <div id="err" role="alert"></div>
+  </div>
+  <div id="result"></div>
+  <div class="box"><b>এই সেশনে স্ক্যান করা</b><div id="log" class="hint"></div></div>
+</div>
+
+</main>
+<script>
+(function(){
+  var CARD_URL  = "https://script.google.com/macros/s/AKfycbyk1BhB8Od65dvrM8gKx7li6H7hwTa1JYmVMNhVZfG607tvSsyVHvXt-5sepNSivO0HNQ/exec";
+  var IQAMA_URL = "https://script.google.com/macros/s/AKfycbwWWnvsMngHIC22KXk5Noj_UqLWw_mVeHwg7KT62aQGdOBhWQ5C4EKolpy5uRGjfGUQ_g/exec";
+  var $ = function(i){return document.getElementById(i);};
+  var KEY = "";
+  try { KEY = sessionStorage.getItem("bsoe_staff_key") || ""; } catch(e){}
+
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+  function post(url, body){
+    return fetch(url,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json();});
+  }
+  function enter(){ $("keyBox").hidden=true; $("app").hidden=false; $("lock").hidden=false; $("scan").focus(); }
+  function askKey(msg){
+    KEY=""; try{sessionStorage.removeItem("bsoe_staff_key");}catch(e){}
+    $("app").hidden=true; $("keyBox").hidden=false; $("lock").hidden=true; $("key").value=""; $("key").focus();
+    if(msg) $("key").placeholder=msg;
+  }
+  $("keyGo").addEventListener("click",function(){
+    var k=$("key").value.trim(); if(!k) return;
+    KEY=k; try{sessionStorage.setItem("bsoe_staff_key",k);}catch(e){} enter();
+  });
+  $("key").addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault();$("keyGo").click();} });
+  $("lock").addEventListener("click",function(){ askKey(); });
+  if(KEY) enter();
+
+  /* keep the scanner field focused so every scan lands in it */
+  document.addEventListener("click",function(e){
+    if(!$("app").hidden && !/^(BUTTON|INPUT|A|IMG)$/.test(e.target.tagName)) $("scan").focus();
+  });
+
+  function beep(kind){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+      var a=new C(),o=a.createOscillator(),g=a.createGain();
+      o.frequency.value = kind==="ok"?880:(kind==="warn"?520:260);
+      g.gain.value=0.08; o.connect(g); g.connect(a.destination); o.start();
+      setTimeout(function(){o.stop();a.close();}, kind==="ok"?160:380);
+    }catch(e){}
+  }
+
+  function parse(raw){
+    var t=String(raw||"").trim().toUpperCase();
+    if(t.indexOf("BSOE:")===0) t=t.slice(5);
+    t=t.replace(/[^A-Z0-9]/g,"");
+    return /^[A-Z0-9]{6,12}$/.test(t)?t:"";
+  }
+
+  var busy=false;
+  $("scan").addEventListener("keydown",function(e){
+    if(e.key!=="Enter") return;
+    e.preventDefault();
+    var raw=$("scan").value; $("scan").value="";
+    var pp=parse(raw);
+    if(!pp){ $("err").textContent="কোডটি চেনা গেল না। আবার স্ক্যান করুন বা পাসপোর্ট নম্বর লিখুন।"; beep("bad"); return; }
+    $("err").textContent=""; lookup(pp);
+  });
+
+  function lookup(pp){
+    if(busy) return; busy=true;
+    var res=$("result"); res.textContent=""; res.appendChild(el("div","box","খোঁজা হচ্ছে… "+pp));
+    Promise.all([
+      post(CARD_URL,{action:"lookup",key:KEY,passport:pp}).catch(function(){return {ok:false,error:"net"};}),
+      post(IQAMA_URL,{action:"lookup",key:KEY,passport:pp}).catch(function(){return {ok:false,error:"net"};})
+    ]).then(function(rr){
+      busy=false;
+      var card=rr[0], iq=rr[1];
+      if((card&&card.error==="forbidden")||(iq&&iq.error==="forbidden")){ askKey("চাবি ভুল। আবার দিন।"); res.textContent=""; return; }
+      render(pp,card,iq);
+    });
+  }
+
+  function row(parent,k,v){ var r=el("div","row"); r.appendChild(el("span",null,k)); r.appendChild(el("b",null,v)); parent.appendChild(r); return r; }
+  function tag(text,cls){ return el("span","tag "+cls,text); }
+
+  function imgBtn(parent,url,kind,pp,label,holder){
+    var b=el("button","ghost",label); b.type="button";
+    b.addEventListener("click",function(){
+      b.disabled=true; b.textContent="লোড হচ্ছে…";
+      post(url,{action:"image",key:KEY,passport:pp,kind:kind}).then(function(j){
+        if(j&&j.ok&&j.data){ var im=el("img","shotimg"); im.alt=label; im.src=j.data; holder.textContent=""; holder.appendChild(im); b.remove(); }
+        else { b.disabled=false; b.textContent=label+" (পাওয়া যায়নি, আবার চাপুন)"; }
+      }).catch(function(){ b.disabled=false; b.textContent=label+" (নেট সমস্যা, আবার চাপুন)"; });
+    });
+    parent.appendChild(b);
+  }
+
+  function render(pp,card,iq){
+    var res=$("result"); res.textContent="";
+    var cOk = card&&card.ok&&card.found, iOk = iq&&iq.ok&&iq.found;
+    var netErr = (card&&!card.ok)||(iq&&!iq.ok);
+    var name = (cOk&&card.name)||(iOk&&iq.name)||"";
+
+    var b, kind;
+    if(cOk&&iOk){ b=el("div","banner ok","✅ দুটো ফর্মই জমা দিয়েছেন"); kind="ok"; }
+    else if(cOk){ b=el("div","banner warn","⚠️ শুধু কার্ডের ফর্ম জমা দিয়েছেন"); b.appendChild(el("small",null,"ইকামার ফাইল-ফর্ম জমা দেননি")); kind="warn"; }
+    else if(iOk){ b=el("div","banner warn","⚠️ শুধু ইকামার ফর্ম জমা দিয়েছেন"); b.appendChild(el("small",null,"কার্ডের ফর্ম জমা দেননি")); kind="warn"; }
+    else { b=el("div","banner bad","❌ কোনো ফর্মই পাওয়া যায়নি"); b.appendChild(el("small",null,pp)); kind="bad"; }
+    res.appendChild(b);
+    if(netErr){ res.appendChild(el("div","banner warn","⚠️ একটি সার্ভার থেকে উত্তর আসেনি। নিচের তথ্য অসম্পূর্ণ হতে পারে। আবার স্ক্যান করুন.")); kind=kind==="ok"?"warn":kind; }
+    beep(kind);
+
+    var who=el("div","box who"); var photoHolder=el("div"); who.appendChild(photoHolder);
+    var wt=el("div"); wt.appendChild(el("b",null,name||"—")); wt.appendChild(el("span","hint","পাসপোর্ট: "+pp)); who.appendChild(wt);
+    res.appendChild(who);
+    if(cOk&&card.hasPhoto){
+      post(CARD_URL,{action:"image",key:KEY,passport:pp,kind:"photo"}).then(function(j){
+        if(j&&j.ok&&j.data){ var im=el("img"); im.alt="ছবি"; im.src=j.data; photoHolder.appendChild(im); }
+      }).catch(function(){});
+    }
+
+    var grid=el("div","grid"); res.appendChild(grid);
+
+    /* ---- card ---- */
+    var cs=el("div","box sec"); grid.appendChild(cs);
+    var ch=el("h2",null,"কার্ডের ফর্ম "); ch.appendChild(cOk?tag("জমা","ok"):tag("জমা হয়নি","bad")); cs.appendChild(ch);
+    if(cOk){
+      row(cs,"অবস্থা",card.status||"—");
+      row(cs,"জমার সময়",card.submitted||"—");
+      row(cs,"ফি কার কাছে",card.fee||"—");
+      if(/^InstaPay/.test(card.fee||"")){
+        row(cs,"InstaPay রেফারেন্স (শেষ ৪)",card.ref||"— নেই —");
+      }
+      var paid=(card.paid||"").trim();
+      var pr=row(cs,"টাকা পাওয়া গেছে",paid||"চিহ্ন দেওয়া হয়নি");
+      if(paid!=="হ্যাঁ") pr.querySelector("b").style.color="var(--warn)";
+      var holder=el("div"); var acts=el("div","acts");
+      if(card.hasShot) imgBtn(acts,CARD_URL,"shot",pp,"পেমেন্ট স্ক্রিনশট দেখুন",holder);
+      cs.appendChild(acts); cs.appendChild(holder);
+    }
+
+    /* ---- iqama ---- */
+    var is=el("div","box sec"); grid.appendChild(is);
+    var ih=el("h2",null,"ইকামার ফাইল-ফর্ম "); ih.appendChild(iOk?tag("জমা","ok"):tag("জমা হয়নি","bad")); is.appendChild(ih);
+    if(iOk){
+      row(is,"শিক্ষা বর্ষ",iq.year||"—");
+      row(is,"জমার সময়",iq.submitted||"—");
+      if(iq.count>1) row(is,"মোট জমা",iq.count+" বার (সর্বশেষটি দেখানো হচ্ছে)").querySelector("b").style.color="var(--warn)";
+      row(is,"রেফারেন্স (শেষ ৪)",iq.ref||"— নেই —");
+      row(is,"অনুমোদন",iq.approval||"—");
+      var rcv=row(is,"ফাইল গ্রহণ",iq.received?("হয়েছে · "+iq.received):"এখনো না");
+      if(iq.received) rcv.querySelector("b").style.color="var(--warn)";
+      var holder2=el("div"); var acts2=el("div","acts");
+      if(iq.hasShot) imgBtn(acts2,IQAMA_URL,"shot",pp,"পেমেন্ট স্ক্রিনশট দেখুন",holder2);
+      var rb=el("button",null,iq.received?"আবার গ্রহণ চিহ্নিত করুন":"✅ ফাইল গ্রহণ করা হয়েছে"); rb.type="button";
+      rb.addEventListener("click",function(){
+        if(iq.received && !confirm("ইতিমধ্যে গ্রহণ করা হয়েছে ("+iq.received+")। আবার চিহ্নিত করবেন?")) return;
+        rb.disabled=true; rb.textContent="সংরক্ষণ হচ্ছে…";
+        post(IQAMA_URL,{action:"receive",key:KEY,passport:pp,again:!!iq.received}).then(function(j){
+          if(j&&j.ok){ rb.textContent="✅ চিহ্নিত হয়েছে: "+j.at; rcv.querySelector("b").textContent="হয়েছে · "+j.at; iq.received=j.at; }
+          else { rb.disabled=false; rb.textContent="সংরক্ষণ হয়নি, আবার চাপুন"; }
+        }).catch(function(){ rb.disabled=false; rb.textContent="নেট সমস্যা, আবার চাপুন"; });
+      });
+      acts2.appendChild(rb); is.appendChild(acts2); is.appendChild(holder2);
+    }
+
+    var log=$("log"), line=el("div",null,(new Date()).toLocaleTimeString()+" · "+pp+" · "+(name||"—")+" · "+(cOk&&iOk?"✅ দুটো":(cOk?"⚠️ কার্ড":(iOk?"⚠️ ইকামা":"❌ কিছু না"))));
+    log.insertBefore(line,log.firstChild);
+    $("scan").focus();
+  }
+})();
+</script>
+</body>
+</html>
