@@ -129,7 +129,9 @@
     ]).then(function(rr){
       busy=false;
       var card=rr[0], iq=rr[1];
-      if((card&&card.error==="forbidden")||(iq&&iq.error==="forbidden")){ askKey("চাবি ভুল। আবার দিন।"); res.textContent=""; return; }
+      var bc=card&&card.error==="forbidden", bi=iq&&iq.error==="forbidden";
+      if(bc||bi){ askKey("চাবি ভুল ("+(bc&&bi?"কার্ড ও ইকামা দুই জায়গায়":(bc?"কার্ডের স্ক্রিপ্টে":"ইকামার স্ক্রিপ্টে"))+" মেলেনি)। আবার দিন।"); res.textContent=""; return; }
+      if((card&&card.ok===false&&card.error!=="net")||(iq&&iq.ok===false&&iq.error!=="net")){ res.textContent=""; var eb=el("div","banner warn","⚠️ স্ক্রিপ্ট নতুন কোডে চালু হয়নি"); eb.appendChild(el("small",null,(card&&card.ok===false?"কার্ড ":"")+(iq&&iq.ok===false?"ইকামা ":"")+"— ডেপ্লয়ে New version দিয়েছেন কি না দেখুন")); res.appendChild(eb); return; }
       render(pp,card,iq);
     });
   }
