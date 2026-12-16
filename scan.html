@@ -41,7 +41,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>ইত্তিহাদ · ফাইল গ্রহণ <small style="font-size:13px;font-weight:400;opacity:.7">সংস্করণ ৩</small></h1><button class="ghost" id="lock" type="button" style="color:#fff;border-color:#fff" hidden>চাবি বদলান</button></div></header>
+<header><div><h1>ইত্তিহাদ · ফাইল গ্রহণ <small style="font-size:13px;font-weight:400;opacity:.7">সংস্করণ ৪</small></h1><button class="ghost" id="lock" type="button" style="color:#fff;border-color:#fff" hidden>চাবি বদলান</button></div></header>
 <main>
 
 <div class="box" id="keyBox">
@@ -58,6 +58,11 @@
     <label for="scan">কোড স্ক্যান করুন (বা পাসপোর্ট নম্বর লিখে Enter চাপুন)</label>
     <input id="scan" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="▮ স্ক্যানার প্রস্তুত">
     <div id="err" role="alert"></div>
+    <div class="acts"><button id="camBtn" type="button" class="ghost">📷 ক্যামেরা দিয়ে স্ক্যান</button></div>
+    <div id="camBox" hidden style="margin-top:10px">
+      <video id="camVid" playsinline muted style="width:100%;max-height:360px;border-radius:12px;background:#000;object-fit:cover"></video>
+      <div class="hint" id="camMsg">কোডটি ক্যামেরার সামনে ধরুন…</div>
+    </div>
   </div>
   <div id="result"></div>
   <div class="box"><b>এই সেশনে স্ক্যান করা</b><div id="log" class="hint"></div></div>
@@ -227,6 +232,74 @@
     log.insertBefore(line,log.firstChild);
     $("scan").focus();
   }
+
+  /* ---------- camera scanning ---------- */
+  var camStream=null, camTimer=0, camDet=null, camBusy=false;
+  var JSQR_URLS=["https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js","https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"];
+  function loadJsQR(){
+    return new Promise(function(ok,fail){
+      if(window.jsQR) return ok();
+      var i=0;
+      (function next(){
+        if(i>=JSQR_URLS.length) return fail(new Error("jsqr"));
+        var sc=document.createElement("script"); sc.src=JSQR_URLS[i++];
+        sc.onload=function(){ window.jsQR?ok():next(); }; sc.onerror=next; document.head.appendChild(sc);
+      })();
+    });
+  }
+  function camStop(){
+    clearTimeout(camTimer); camTimer=0;
+    if(camStream){ camStream.getTracks().forEach(function(t){t.stop();}); camStream=null; }
+    $("camVid").srcObject=null; $("camBox").hidden=true; $("camBtn").textContent="📷 ক্যামেরা দিয়ে স্ক্যান";
+  }
+  function camFound(text){
+    var pp=parse(text);
+    if(!pp) return false;
+    camStop(); $("err").textContent=""; lookup(pp); return true;
+  }
+  function camLoop(){
+    if(!camStream) return;
+    var v=$("camVid");
+    var next=function(){ if(camStream) camTimer=setTimeout(camLoop,220); };
+    if(v.readyState<2){ return next(); }
+    if(camDet){
+      camDet.detect(v).then(function(r){
+        if(r&&r.length&&camFound(r[0].rawValue)) return;
+        next();
+      }).catch(next);
+    } else if(window.jsQR){
+      var c=camLoop.c||(camLoop.c=document.createElement("canvas")), w=v.videoWidth, h=v.videoHeight;
+      if(!w||!h) return next();
+      var sc=Math.min(1,640/w); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+      var x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(v,0,0,c.width,c.height);
+      var d=x.getImageData(0,0,c.width,c.height), q=window.jsQR(d.data,c.width,c.height,{inversionAttempts:"dontInvert"});
+      if(q&&q.data&&camFound(q.data)) return;
+      next();
+    } else next();
+  }
+  $("camBtn").addEventListener("click",function(){
+    if(camStream){ camStop(); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $("err").textContent="এই ব্রাউজারে ক্যামেরা চালানো যাচ্ছে না। Chrome ব্যবহার করুন।"; return; }
+    if(camBusy) return; camBusy=true; $("err").textContent="";
+    var det=null;
+    try{ if("BarcodeDetector" in window) det=new window.BarcodeDetector({formats:["qr_code"]}); }catch(e){ det=null; }
+    camDet=det;
+    var ready=det?Promise.resolve():loadJsQR();
+    ready.then(function(){
+      return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});
+    }).then(function(st){
+      camStream=st; var v=$("camVid"); v.srcObject=st; $("camBox").hidden=false; $("camBtn").textContent="✖ ক্যামেরা বন্ধ করুন";
+      $("camMsg").textContent="কোডটি ক্যামেরার সামনে ধরুন…";
+      return v.play().catch(function(){});
+    }).then(function(){ camLoop(); }).catch(function(e){
+      var n=e&&e.name;
+      $("err").textContent = n==="NotAllowedError"?"ক্যামেরার অনুমতি দেওয়া হয়নি। ঠিকানার পাশের তালা চিহ্নে চেপে Camera-কে Allow করুন।"
+        : n==="NotFoundError"?"কোনো ক্যামেরা পাওয়া যায়নি।"
+        : (e&&e.message==="jsqr")?"স্ক্যান লাইব্রেরি নামানো যায়নি। ইন্টারনেট দেখুন বা পাসপোর্ট নম্বর লিখুন।"
+        : "ক্যামেরা চালু করা যায়নি।";
+    }).then(function(){ camBusy=false; });
+  });
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) camStop(); });
 })();
 </script>
 </body>
