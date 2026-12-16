@@ -41,12 +41,14 @@
 </style>
 </head>
 <body>
-<header><div><h1>ইত্তিহাদ · ফাইল গ্রহণ</h1><button class="ghost" id="lock" type="button" style="color:#fff;border-color:#fff" hidden>চাবি বদলান</button></div></header>
+<header><div><h1>ইত্তিহাদ · ফাইল গ্রহণ <small style="font-size:13px;font-weight:400;opacity:.7">সংস্করণ ৩</small></h1><button class="ghost" id="lock" type="button" style="color:#fff;border-color:#fff" hidden>চাবি বদলান</button></div></header>
 <main>
 
 <div class="box" id="keyBox">
   <label for="key">গোপন চাবি (শুধু দায়িত্বশীলদের)</label>
-  <input id="key" type="password" autocomplete="off">
+  <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label style="font-weight:400;margin-top:8px"><input id="keyShow" type="checkbox" style="width:auto;margin:0 6px 0 0"> চাবি দেখান</label>
+  <div id="keyErr" role="alert" style="color:var(--bad);font-weight:700;margin-top:8px"></div>
   <p class="hint">এই চাবি ছাড়া কোনো তথ্য দেখা যায় না। ব্রাউজার বন্ধ করলে চাবি মুছে যায়।</p>
   <button id="keyGo" type="button">ঢুকুন</button>
 </div>
@@ -78,13 +80,14 @@
   function askKey(msg){
     KEY=""; try{sessionStorage.removeItem("bsoe_staff_key");}catch(e){}
     $("app").hidden=true; $("keyBox").hidden=false; $("lock").hidden=true; $("key").value=""; $("key").focus();
-    if(msg) $("key").placeholder=msg;
+    $("keyErr").textContent = msg||"";
   }
   $("keyGo").addEventListener("click",function(){
     var k=$("key").value.trim(); if(!k) return;
     KEY=k; try{sessionStorage.setItem("bsoe_staff_key",k);}catch(e){} enter();
   });
   $("key").addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault();$("keyGo").click();} });
+  $("keyShow").addEventListener("change",function(){ $("key").type=this.checked?"text":"password"; });
   $("lock").addEventListener("click",function(){ askKey(); });
   if(KEY) enter();
 
