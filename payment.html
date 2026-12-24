@@ -67,7 +67,7 @@
 <body>
 
 <header>
-  <img class="logo" src="logo.png" alt="ইত্তিহাদ লোগো" onerror="this.style.display='none'">
+  <img class="logo" src="ittihad%20logo.webp" alt="ইত্তিহাদ লোগো" onerror="this.style.display='none'">
   <h1>ইত্তিহাদ — টাকা জমার ফর্ম</h1>
   <div class="en">Bangladesh Students' Organization, Egypt</div>
 </header>
@@ -77,16 +77,10 @@
     <h2>সংগ্রহকারীর তথ্য</h2>
 
     <label for="collector">দায়িত্বশীলের নাম</label>
-    <select id="collector" required>
-      <option value="">— নির্বাচন করুন —</option>
-      <!-- এখানে ৬-৭ জনের নাম বসান -->
-      <option>দায়িত্বশীল ১</option>
-      <option>দায়িত্বশীল ২</option>
-      <option>দায়িত্বশীল ৩</option>
-      <option>দায়িত্বশীল ৪</option>
-      <option>দায়িত্বশীল ৫</option>
-      <option>দায়িত্বশীল ৬</option>
-    </select>
+    <input id="collector" list="collectors" required placeholder="আপনার নাম লিখুন">
+    <datalist id="collectors">
+      <!-- এখানে ৬-৭ জনের নাম বসান, যেমন: <option>নাম</option> -->
+    </datalist>
 
     <h2 style="margin-top:20px">ছাত্রের তথ্য</h2>
 
@@ -100,13 +94,13 @@
     <h2 style="margin-top:20px">পেমেন্টের বিবরণ</h2>
 
     <label for="purpose">কি বাবদ</label>
-    <select id="purpose" required>
-      <option value="">— নির্বাচন করুন —</option>
+    <input id="purpose" list="purposes" required placeholder="কি বাবদ লিখুন">
+    <datalist id="purposes">
       <option>ইকামা সার্ভিস</option>
       <option>টুর্নামেন্ট</option>
       <option>মিটিং</option>
       <option>অন্যান্য</option>
-    </select>
+    </datalist>
 
     <label for="amount">পরিমাণ (EGP)</label>
     <input id="amount" type="number" min="1" step="1" required>
@@ -140,11 +134,15 @@
     };
 
     try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal: ctrl.signal
       });
+      clearTimeout(timer);
       const out = await res.json();
       if (out.ok) {
         msg.className = "msg ok";
