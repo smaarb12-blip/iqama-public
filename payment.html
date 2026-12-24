@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ইত্তিহাদ — টাকা জমার ফর্ম</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#5B2A86; --purple-2:#7B4FB0; --sky:#5BC0EB;
+    --gold:#D4A017; --bg:#F5F3FB; --ink:#2B1A40; --muted:#6b5f7a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; font-family:"Hind Siliguri","Poppins",sans-serif;
+    color:var(--ink); background:var(--bg);
+  }
+  header{
+    background:linear-gradient(135deg,var(--purple) 0%,var(--purple-2) 55%,var(--sky) 100%);
+    padding:28px 16px 70px; text-align:center; position:relative;
+  }
+  header::after{
+    content:""; position:absolute; left:0; right:0; bottom:-1px; height:6px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .logo{
+    width:120px; height:120px; border-radius:50%; background:#fff;
+    padding:8px; margin:0 auto 14px; box-shadow:0 6px 18px rgba(0,0,0,.25);
+    object-fit:contain; display:block;
+  }
+  h1{
+    font-family:"Noto Serif Bengali",serif; color:#fff; margin:0; font-size:1.5rem; font-weight:700;
+  }
+  .en{
+    font-family:"Cinzel",serif; color:#fff; opacity:.92; font-size:.9rem; letter-spacing:1px; margin-top:4px;
+  }
+  main{max-width:520px; margin:-44px auto 40px; padding:0 14px;}
+  .card{
+    background:#fff; border-radius:18px; padding:22px 20px; margin-bottom:16px;
+    box-shadow:0 8px 24px rgba(91,42,134,.10);
+  }
+  .card h2{
+    font-family:"Noto Serif Bengali",serif; font-size:1.05rem; color:var(--purple);
+    margin:0 0 14px; padding-bottom:8px; border-bottom:2px solid var(--gold); display:inline-block;
+  }
+  label{display:block; font-weight:600; font-size:.92rem; margin:14px 0 6px; color:var(--purple);}
+  input,select{
+    width:100%; padding:12px 14px; border:1.5px solid #d9d2ea; border-radius:12px;
+    font:inherit; font-size:.98rem; background:#fff; color:var(--ink);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus,select:focus{outline:none; border-color:var(--sky); box-shadow:0 0 0 4px rgba(91,192,235,.25);}
+  .hint{font-size:.8rem; color:var(--muted); margin-top:5px;}
+  button{
+    width:100%; padding:15px; border:0; border-radius:14px; font:inherit; font-size:1.05rem; font-weight:600;
+    color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--purple),var(--purple-2),var(--sky));
+    box-shadow:0 8px 20px rgba(91,42,134,.30); transition:transform .15s, box-shadow .15s;
+  }
+  button:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(91,42,134,.38);}
+  button:disabled{opacity:.6; cursor:not-allowed; transform:none;}
+  .msg{margin-top:14px; padding:14px; border-radius:12px; font-size:.95rem; display:none;}
+  .msg.ok{display:block; background:#e8f7ef; color:#1d6b43; border:1px solid #bfe6d0;}
+  .msg.err{display:block; background:#fdecec; color:#9b2c2c; border:1px solid #f3c2c2;}
+  footer{text-align:center; font-size:.8rem; color:var(--muted); margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="logo.png" alt="ইত্তিহাদ লোগো" onerror="this.style.display='none'">
+  <h1>ইত্তিহাদ — টাকা জমার ফর্ম</h1>
+  <div class="en">Bangladesh Students' Organization, Egypt</div>
+</header>
+
+<main>
+  <form id="payForm" class="card" autocomplete="off">
+    <h2>সংগ্রহকারীর তথ্য</h2>
+
+    <label for="collector">দায়িত্বশীলের নাম</label>
+    <select id="collector" required>
+      <option value="">— নির্বাচন করুন —</option>
+      <!-- এখানে ৬-৭ জনের নাম বসান -->
+      <option>দায়িত্বশীল ১</option>
+      <option>দায়িত্বশীল ২</option>
+      <option>দায়িত্বশীল ৩</option>
+      <option>দায়িত্বশীল ৪</option>
+      <option>দায়িত্বশীল ৫</option>
+      <option>দায়িত্বশীল ৬</option>
+    </select>
+
+    <h2 style="margin-top:20px">ছাত্রের তথ্য</h2>
+
+    <label for="name">ছাত্রের নাম</label>
+    <input id="name" required placeholder="পাসপোর্ট অনুযায়ী নাম">
+
+    <label for="passport">পাসপোর্ট নম্বর</label>
+    <input id="passport" required placeholder="যেমন A1234567" pattern="[A-Za-z0-9]{5,}">
+    <div class="hint">শুধু অক্ষর ও সংখ্যা, স্পেস ছাড়া</div>
+
+    <h2 style="margin-top:20px">পেমেন্টের বিবরণ</h2>
+
+    <label for="purpose">কি বাবদ</label>
+    <select id="purpose" required>
+      <option value="">— নির্বাচন করুন —</option>
+      <option>ইকামা সার্ভিস</option>
+      <option>টুর্নামেন্ট</option>
+      <option>মিটিং</option>
+      <option>অন্যান্য</option>
+    </select>
+
+    <label for="amount">পরিমাণ (EGP)</label>
+    <input id="amount" type="number" min="1" step="1" required>
+
+    <button type="submit" id="submitBtn" style="margin-top:22px">জমা দিন</button>
+    <div id="msg" class="msg"></div>
+  </form>
+
+  <footer>বার্তা জমা হলে স্বয়ংক্রিয়ভাবে ইত্তিহাদের হিসাব শিটে যোগ হবে।</footer>
+</main>
+
+<script>
+  // Apps Script Web App URL (Code.gs ডেপ্লয় করার পর এখানে বসান)
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyc8zVIHWyXmRajCh_1XDBWptM299wLbBIqu9vfMYkgNr6ZAZKvLgBW94Kgkk11ZiZ3mQ/exec";
+
+  const form = document.getElementById("payForm");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.className = "msg";
+    btn.disabled = true; btn.textContent = "জমা হচ্ছে...";
+
+    const data = {
+      collector: collector.value,
+      name: name.value.trim(),
+      passport: passport.value.trim().toUpperCase(),
+      purpose: purpose.value,
+      amount: amount.value
+    };
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if (out.ok) {
+        msg.className = "msg ok";
+        msg.textContent = "✅ সফলভাবে জমা হয়েছে। ধন্যবাদ!";
+        form.reset();
+      } else {
+        msg.className = "msg err";
+        msg.textContent = "⚠️ " + out.error;
+      }
+    } catch (err) {
+      msg.className = "msg err";
+      msg.textContent = "⚠️ সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+    } finally {
+      btn.disabled = false; btn.textContent = "জমা দিন";
+    }
+  });
+</script>
+</body>
+</html>
